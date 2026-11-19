@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun IngresarDocumentoScreen(navController: NavController) {
+fun IngresarDocumentoScreen(navController: NavController, dao: DocumentoDao, rutUsuarioLogueado: String) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     // Instancia de tu base de datos (ajusta según cómo la llamas en tu app)
@@ -33,6 +33,7 @@ fun IngresarDocumentoScreen(navController: NavController) {
     var caso by remember { mutableStateOf("") }
     var expandirDropdown by remember { mutableStateOf(false) }
     val opcionesCaso = listOf("inventario", "casos urgentes", "adjuntos del mes")
+    var uriTemporal by remember { mutableStateOf<Uri?>(null) }
 
     var dia by remember { mutableStateOf("") }
     var mes by remember { mutableStateOf("") }
@@ -41,11 +42,14 @@ fun IngresarDocumentoScreen(navController: NavController) {
     var pdfUri by remember { mutableStateOf<Uri?>(null) }
 
     // Lanzador para pedir el archivo PDF al sistema
-    val pdfPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        pdfUri = uri
-        if (uri != null) Toast.makeText(context, "PDF seleccionado", Toast.LENGTH_SHORT).show()
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { exito ->
+        if (exito) {
+            // Guardamos la ruta de la foto en la variable que ya enviabas a tu base de datos
+            pdfUri = uriTemporal
+        }
     }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -130,15 +134,24 @@ fun IngresarDocumentoScreen(navController: NavController) {
             Spacer(modifier = Modifier.height(16.dp))
 
             // Botón PDF[cite: 20]
-            Text("documento:", fontWeight = FontWeight.Bold)
+            Text("Documento:")
+
             Button(
-                onClick = { pdfPickerLauncher.launch("application/pdf") },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Gray),
-                shape = RoundedCornerShape(4.dp),
-                border = BorderStroke(1.dp, Color.Black)
+                onClick = {
+                    // Creamos la ruta y abrimos la cámara
+                    val nuevaUri = crearUriParaFoto(context)
+                    uriTemporal = nuevaUri
+                    cameraLauncher.launch(nuevaUri)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Gray)
             ) {
-                Text(if (pdfUri == null) "ingresar archivo.pdf" else "Archivo adjuntado", color = Color.Black)
+                Text("Tomar Foto del Documento")
+            }
+
+// Mensaje para confirmar que la foto se guardó
+            if (pdfUri != null) {
+                Text("¡Foto capturada y adjuntada!", color = androidx.compose.ui.graphics.Color(0xFF00C853), fontSize = 12.sp)
             }
 
             Spacer(modifier = Modifier.weight(1f))
@@ -153,7 +166,10 @@ fun IngresarDocumentoScreen(navController: NavController) {
                                 caso = caso,
                                 fecha = "$dia/$mes/$ano",
                                 descripcion = descripcion,
-                                pdfUri = pdfUri?.toString() ?: ""
+                                pdfUri = pdfUri?.toString() ?: "",
+                                tipo = "General",
+                                rutPropietario = rutUsuarioLogueado,
+                                rutUsuario = rutUsuarioLogueado
                             )
                             dao.insertarDocumento(nuevoDoc)
                             Toast.makeText(context, "Documento guardado correctamente", Toast.LENGTH_SHORT).show()
@@ -171,4 +187,12 @@ fun IngresarDocumentoScreen(navController: NavController) {
             }
         }
     }
+}
+fun crearUriParaFoto(context: android.content.Context): android.net.Uri {
+    val file = java.io.File(context.cacheDir, "doc_${System.currentTimeMillis()}.jpg")
+    return androidx.core.content.FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.provider",
+        file
+    )
 }

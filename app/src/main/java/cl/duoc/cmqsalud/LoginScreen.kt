@@ -21,14 +21,14 @@ fun LoginScreen(navController: NavController) {
     val dao = db.usuarioDao()
     val coroutineScope = rememberCoroutineScope()
 
-    var codigo by remember { mutableStateOf("") }
+    var rutIngresado by remember { mutableStateOf("") }
     var contrasena by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         if (dao.contarUsuarios() == 0) {
-            dao.insertarUsuario(Usuario(nombre = "Juan", apellido = "Perez", codigo = "1111", contrasena = "1234"))
-            dao.insertarUsuario(Usuario(nombre = "Maria", apellido = "Lopez", codigo = "2222", contrasena = "2345"))
-            dao.insertarUsuario(Usuario(nombre = "Pedro", apellido = "Gomez", codigo = "3333", contrasena = "3456"))
+            dao.insertarUsuario(Usuario(rut = "11111111-1", nombre = "Juan", apellido = "Perez", contrasena = "1234", rol = "Paciente"))
+            dao.insertarUsuario(Usuario(rut = "22222222-2", nombre = "Maria", apellido = "Lopez", contrasena = "2345", rol = "Médico"))
+            dao.insertarUsuario(Usuario(rut = "33333333-3", nombre = "Pedro", apellido = "Gomez", contrasena = "3456", rol = "Paciente"))
         }
     }
 
@@ -49,9 +49,9 @@ fun LoginScreen(navController: NavController) {
         )
 
         OutlinedTextField(
-            value = codigo,
-            onValueChange = { if (it.length <= 4) codigo = it },
-            label = { Text("Código de ingreso (4 números)") },
+            value = rutIngresado,
+            onValueChange = { rutIngresado = it },
+            label = { Text("RUT del Usuario") },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -70,13 +70,13 @@ fun LoginScreen(navController: NavController) {
         Button(
             onClick = {
                 // Validación 1: Campos vacíos
-                if (codigo.isBlank() || contrasena.isBlank()) {
+                if (rutIngresado.isBlank() || contrasena.isBlank()) {
                     Toast.makeText(context, "Por favor, no deje campos en blanco", Toast.LENGTH_SHORT).show()
                 } else {
                     coroutineScope.launch {
-                        val usuarioEncontrado = dao.login(codigo, contrasena)
+                        val usuarioEncontrado = dao.login(rutIngresado, contrasena)
                         if (usuarioEncontrado != null) {
-                            navController.navigate("main/${usuarioEncontrado.nombre}") {
+                            navController.navigate("main/${usuarioEncontrado.nombre}/$rutIngresado") {
                                 popUpTo("login") { inclusive = true }
                             }
                         } else {

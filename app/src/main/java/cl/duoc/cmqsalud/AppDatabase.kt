@@ -5,10 +5,9 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [Paciente::class, Documento::class, Usuario::class], version = 4, exportSchema = false)
+@Database(entities = [Documento::class, Usuario::class], version = 6, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
-    abstract fun pacienteDao(): PacienteDao
     abstract fun documentoDao(): DocumentoDao
 
     abstract fun usuarioDao(): UsuarioDao

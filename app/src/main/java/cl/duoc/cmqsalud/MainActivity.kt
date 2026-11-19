@@ -52,128 +52,51 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
-@Composable
-@OptIn(ExperimentalMaterial3Api::class)
-fun PacienteScreen(navController: NavController) {
-    val coroutineScope = rememberCoroutineScope()
-    val context = LocalContext.current
-    val db = remember { AppDatabase.getDatabase(context) }
-    val dao = db.pacienteDao()
-    val scope = rememberCoroutineScope()
-
-    var nombre by remember { mutableStateOf("") }
-    var apellido by remember { mutableStateOf("") }
-    var pacientes by remember { mutableStateOf(listOf<Paciente>()) }
-
-    LaunchedEffect(Unit) {
-        pacientes = dao.obtenerPacientes()
-    }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("CMQ Salud") },
-                navigationIcon = {
-                    IconButton(onClick = { navController.navigate("main") }) {
-                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Volver al menú")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .padding(16.dp)
-        ) {
-            OutlinedTextField(
-                value = nombre,
-                onValueChange = { nombre = it },
-                label = { Text("Nombre") },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedTextField(
-                value = apellido,
-                onValueChange = { apellido = it },
-                label = { Text("Apellido") },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = {
-                    if (nombre.isNotBlank() && apellido.isNotBlank()) {
-
-                        nombre = ""
-                        apellido = ""
-
-                    } else {
-                        Toast.makeText(context, "Por favor completa todos los campos", Toast.LENGTH_SHORT).show()
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-            ) {
-                Text("Guardar Paciente")
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Text("Pacientes registrados:", style = MaterialTheme.typography.titleMedium)
-
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(pacientes) { paciente ->
-                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Datos del paciente
-                            Text(text = "ID: ${paciente.id} - ${paciente.nombre} ${paciente.apellido}")
-
-                            // Botón de borrado
-                            IconButton(onClick = {
-                                coroutineScope.launch {
-                                    dao.eliminarPaciente(paciente)
-                                    pacientes = dao.obtenerPacientes() // Refresca la lista visual al instante
-                                }
-                            }) {
-                                Icon(imageVector = Icons.Default.Delete, contentDescription = "Borrar paciente")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        }
-}
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+
+    val context = LocalContext.current
+    val db = remember { AppDatabase.getDatabase(context) }
+    val dao = db.documentoDao()
 
     NavHost(navController = navController, startDestination = "login") {
         composable("login") {
             LoginScreen(navController)
         }
-        composable("main/{nombreUsuario}") { backStackEntry ->
+        composable("main/{nombreUsuario}/{rutUsuario}") { backStackEntry ->
             val nombre = backStackEntry.arguments?.getString("nombreUsuario") ?: ""
-            MainScreen(navController, nombre)
+            val rut = backStackEntry.arguments?.getString("rutUsuario") ?: ""
+
+            MainScreen(navController, nombre, rut)
         }
-        composable("documentos") {
-            RegistroDocumentoScreen(navController)
+        composable("documentos/{rutUsuario}") { backStackEntry ->
+            // 1. Rescatamos el RUT que viene en la ruta de navegación
+            val rut = backStackEntry.arguments?.getString("rutUsuario") ?: ""
+
+            // 2. Se lo entregamos a la pantalla
+            RegistroDocumentoScreen(navController = navController, rutUsuario = rut)
         }
-        composable("ingresar_documento") {
-            IngresarDocumentoScreen(navController)
+        composable("ingresar_documento/{rutUsuario}") { backStackEntry ->
+            // Leemos el rut desde la ruta de navegación
+            val rutUsuario = backStackEntry.arguments?.getString("rutUsuario") ?: ""
+
+            IngresarDocumentoScreen(
+                navController = navController,
+                dao = dao,
+                rutUsuarioLogueado = rutUsuario
+            )
         }
-        composable("registro_pacientes") {
-            RegistroPacienteScreen(navController)
-        }
-        composable("ingresar_paciente") {
-            IngresarPacienteScreen(navController)
+        composable("editar_documento/{idDocumento}") { backStackEntry ->
+            // 1. Rescatamos el ID del documento que viene en la ruta
+            val idString = backStackEntry.arguments?.getString("idDocumento") ?: ""
+
+            // Si tu ID en la base de datos es de tipo numérico (Int), conviértelo así:
+            // val id = idString.toIntOrNull() ?: 0
+
+            // 2. Llamamos a la pantalla de edición y le pasamos el ID
+            // (Asegúrate de usar el nombre exacto de la función de tu pantalla de edición)
+            EditarDocumentoScreen(navController = navController, idDocumento = idString)
         }
     }
 }
