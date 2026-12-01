@@ -97,6 +97,14 @@ fun AppNavigation() {
             // 2. Llamamos a la pantalla de edición y le pasamos el ID
             // (Asegúrate de usar el nombre exacto de la función de tu pantalla de edición)
             EditarDocumentoScreen(navController = navController, idDocumento = idString)
+
+
+        }
+
+        composable("horarios") {
+            HorariosScreen(
+                onVolver = { navController.popBackStack() }
+            )
         }
     }
 }

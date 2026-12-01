@@ -25,7 +25,8 @@ import kotlinx.coroutines.launch
 fun MainScreen(
     navController: NavController,
     nombreUsuario: String = "Usuario", // Pasa tu variable de nombre aquí
-    rolUsuario: String = "paciente"    // Pasa tu variable de rol aquí
+    rolUsuario: String = "paciente" ,   // Pasa tu variable de rol aquí
+    onGoToHorarios: () -> Unit = { navController.navigate("horarios") }
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -118,8 +119,8 @@ fun MainScreen(
                 // 2. Segundo botón: Horarios
                 BotonMenuPrincipal(
                     titulo = "Horarios",
-                    subtitulo = "proximamente",
-                    onClick = { /* Sin acción aún */ }
+                    subtitulo = null,
+                    onClick = onGoToHorarios
                 )
 
                 // 3. Tercer botón: Registrar documentos
