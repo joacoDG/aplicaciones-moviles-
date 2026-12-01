@@ -106,5 +106,11 @@ fun AppNavigation() {
                 onVolver = { navController.popBackStack() }
             )
         }
+
+        composable("avisos") {
+            AvisosScreen(
+                onVolver = { navController.popBackStack() }
+            )
+        }
     }
 }

@@ -19,6 +19,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,7 +62,7 @@ fun MainScreen(
                     Column {
                         Text("nombre: $nombreUsuario", fontSize = 16.sp, color = Color.Black)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text("Rol: $rolUsuario", fontSize = 16.sp, color = Color.Black)
+                        Text("Rut: $rolUsuario", fontSize = 16.sp, color = Color.Black)
                     }
                 }
 
@@ -109,28 +118,37 @@ fun MainScreen(
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // 1. Primer botón: Contratos
+                // 1. Contratos
                 BotonMenuPrincipal(
                     titulo = "Contratos",
-                    subtitulo = "proximamente",
-                    onClick = { /* Sin acción aún */ }
+                    subtitulo = "Próximamente disponible",
+                    icono = Icons.Default.Info,
+                    habilitado = false,
+                    onClick = {}
                 )
 
-                // 2. Segundo botón: Horarios
+                // 2. Horarios
                 BotonMenuPrincipal(
                     titulo = "Horarios",
-                    subtitulo = null,
+                    subtitulo = "Consulta turnos y áreas asignadas",
+                    icono = Icons.Default.DateRange,
                     onClick = onGoToHorarios
                 )
 
-                // 3. Tercer botón: Registrar documentos
+                // 3. Registrar documentos
                 BotonMenuPrincipal(
-                    titulo = "Registrar\ndocumentos",
-                    subtitulo = null,
-                    onClick = {
-                        // Revisa en tu MainActivity.kt cómo se llama la ruta de esta pantalla y ponla aquí:
-                        navController.navigate("documentos/$rolUsuario")
-                    }
+                    titulo = "Registrar documentos",
+                    subtitulo = "Gestión y carga de archivos",
+                    icono = Icons.Default.Edit,
+                    onClick = { navController.navigate("documentos/$rolUsuario") }
+                )
+
+                // 4. Avisos Internos
+                BotonMenuPrincipal(
+                    titulo = "Avisos internos",
+                    subtitulo = "Comunicados y alertas del centro",
+                    icono = Icons.Default.Notifications,
+                    onClick = { navController.navigate("avisos") }
                 )
             }
         }
@@ -139,35 +157,65 @@ fun MainScreen(
 
 // Componente reutilizable para crear los botones grises idénticos a tu diseño
 @Composable
-fun BotonMenuPrincipal(titulo: String, subtitulo: String?, onClick: () -> Unit) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(110.dp)
-            .clickable { onClick() },
+fun BotonMenuPrincipal(
+    titulo: String,
+    subtitulo: String? = null,
+    icono: ImageVector,
+    habilitado: Boolean = true,
+    onClick: () -> Unit
+) {
+    ElevatedCard(
+        onClick = onClick,
+        enabled = habilitado,
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = Color(0xFFAAAAAA), // Color gris
-        border = BorderStroke(2.dp, Color.Black) // Borde negro
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = titulo,
-                fontWeight = FontWeight.Bold,
-                color = Color.Black,
-                fontSize = 18.sp,
-                textAlign = TextAlign.Center
-            )
-            if (subtitulo != null) {
-                Spacer(modifier = Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icono,
+                    contentDescription = titulo,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = subtitulo,
-                    color = Color(0xFF5C6BC0), // Color azul/lila
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
+                    text = titulo,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                if (!subtitulo.isNullOrBlank()) {
+                    Text(
+                        text = subtitulo,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            if (habilitado) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Ir",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
