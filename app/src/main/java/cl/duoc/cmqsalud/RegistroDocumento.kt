@@ -31,8 +31,8 @@ fun RegistroDocumentoScreen(navController: NavController, rutUsuario: String) {
 
     var listaDocumentos by remember { mutableStateOf(listOf<Documento>()) }
 
-    LaunchedEffect(Unit) {
-        listaDocumentos = dao.obtenerDocumentos()
+    LaunchedEffect(rutUsuario) {
+        listaDocumentos = dao.obtenerDocumentosPorUsuario(rutUsuario)
     }
 
     Scaffold(
@@ -90,8 +90,8 @@ fun RegistroDocumentoScreen(navController: NavController, rutUsuario: String) {
                         },
                         onDelete = {
                             coroutineScope.launch {
-                                dao.eliminarDocumento(doc) // Llama a la función delete de tu DAO
-                                listaDocumentos = dao.obtenerDocumentos() // Refresca la lista inmediatamente
+                                dao.eliminarDocumento(doc)
+                                listaDocumentos = dao.obtenerDocumentosPorUsuario(rutUsuario)
                             }
                         }
                     )
