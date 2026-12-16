@@ -64,11 +64,17 @@ fun AppNavigation() {
         composable("login") {
             LoginScreen(navController)
         }
-        composable("main/{nombreUsuario}/{rutUsuario}") { backStackEntry ->
+        composable("main/{nombreUsuario}/{rutUsuario}/{cargoUsuario}") { backStackEntry ->
             val nombre = backStackEntry.arguments?.getString("nombreUsuario") ?: ""
             val rut = backStackEntry.arguments?.getString("rutUsuario") ?: ""
+            val cargo = backStackEntry.arguments?.getString("cargoUsuario") ?: "Empleado"
 
-            MainScreen(navController, nombre, rut)
+            MainScreen(
+                navController = navController,
+                nombreUsuario = nombre,
+                rutUsuario = rut,
+                cargoUsuario = cargo
+            )
         }
         composable("documentos/{rutUsuario}") { backStackEntry ->
             // 1. Rescatamos el RUT que viene en la ruta de navegación

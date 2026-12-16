@@ -1,44 +1,46 @@
 package cl.duoc.cmqsalud
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     navController: NavController,
-    nombreUsuario: String = "Usuario", // Pasa tu variable de nombre aquí
-    rolUsuario: String = "paciente" ,   // Pasa tu variable de rol aquí
+    nombreUsuario: String = "Usuario",
+    rutUsuario: String = "",
+    cargoUsuario: String = "Empleado",
     onGoToHorarios: () -> Unit = { navController.navigate("horarios") }
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val esAdministrador = cargoUsuario.trim().equals("administrador", ignoreCase = true)
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -47,7 +49,7 @@ fun MainScreen(
                 modifier = Modifier.width(300.dp),
                 drawerContainerColor = Color.White
             ) {
-                // Cabecera del Menú Lateral[cite: 52]
+                // Cabecera del Menú Lateral
                 Row(
                     modifier = Modifier.padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -60,32 +62,37 @@ fun MainScreen(
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
-                        Text("nombre: $nombreUsuario", fontSize = 16.sp, color = Color.Black)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text("Rut: $rolUsuario", fontSize = 16.sp, color = Color.Black)
+                        Text("Nombre: $nombreUsuario", fontSize = 16.sp, color = Color.Black)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text("Rut: $rutUsuario", fontSize = 16.sp, color = Color.Black)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Cargo: $cargoUsuario",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
 
                 HorizontalDivider(thickness = 1.dp, color = Color.Black)
 
-                // Botón Cerrar Sesión[cite: 52]
+                // Botón Cerrar Sesión
                 TextButton(
                     onClick = {
-                        // Quita los // y pon el nombre exacto de tu pantalla de login
                         navController.navigate("login") {
-                            popUpTo(0) // Esto borra el historial para que no pueda volver atrás con el botón del celular
+                            popUpTo(0)
                         }
                     },
                     modifier = Modifier.padding(start = 16.dp, top = 8.dp)
                 ) {
-                    Text("cerrar sesion", color = Color.Black, fontSize = 16.sp)
+                    Text("Cerrar sesión", color = Color.Black, fontSize = 16.sp)
                 }
             }
         }
     ) {
         Scaffold(
             topBar = {
-                // Barra Superior Celeste[cite: 51]
                 TopAppBar(
                     title = {
                         Row(
@@ -105,16 +112,16 @@ fun MainScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color(0xFF4FC3F7) // Color celeste de tu diseño
+                        containerColor = Color(0xFF4FC3F7)
                     )
                 )
             }
         ) { paddingValues ->
-            // Contenido Principal (Botones Grises)[cite: 51]
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
+                    .verticalScroll(rememberScrollState())
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
@@ -140,7 +147,7 @@ fun MainScreen(
                     titulo = "Registrar documentos",
                     subtitulo = "Gestión y carga de archivos",
                     icono = Icons.Default.Edit,
-                    onClick = { navController.navigate("documentos/$rolUsuario") }
+                    onClick = { navController.navigate("documentos/$rutUsuario") }
                 )
 
                 // 4. Avisos Internos
@@ -150,12 +157,22 @@ fun MainScreen(
                     icono = Icons.Default.Notifications,
                     onClick = { navController.navigate("avisos") }
                 )
+
+                // 5. Botón exclusivo para Administrador (RBAC)
+                if (esAdministrador) {
+                    BotonMenuPrincipal(
+                        titulo = "Lista de empleados",
+                        subtitulo = "Próximamente disponible",
+                        icono = Icons.Default.Person,
+                        habilitado = false,
+                        onClick = {}
+                    )
+                }
             }
         }
     }
 }
 
-// Componente reutilizable para crear los botones grises idénticos a tu diseño
 @Composable
 fun BotonMenuPrincipal(
     titulo: String,

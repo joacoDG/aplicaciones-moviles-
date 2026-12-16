@@ -26,9 +26,9 @@ fun LoginScreen(navController: NavController) {
 
     LaunchedEffect(Unit) {
         if (dao.contarUsuarios() == 0) {
-            dao.insertarUsuario(Usuario(rut = "11111111-1", nombre = "Juan", apellido = "Perez", contrasena = "1234", rol = "Paciente"))
-            dao.insertarUsuario(Usuario(rut = "22222222-2", nombre = "Maria", apellido = "Lopez", contrasena = "2345", rol = "Médico"))
-            dao.insertarUsuario(Usuario(rut = "33333333-3", nombre = "Pedro", apellido = "Gomez", contrasena = "3456", rol = "Paciente"))
+            dao.insertarUsuario(Usuario(rut = "11111111-1", nombre = "Juan", apellido = "Perez", contrasena = "1234", rol = "Empleado"))
+            dao.insertarUsuario(Usuario(rut = "22222222-2", nombre = "Maria", apellido = "Lopez", contrasena = "2345", rol = "Administrador"))
+            dao.insertarUsuario(Usuario(rut = "33333333-3", nombre = "Pedro", apellido = "Gomez", contrasena = "3456", rol = "Empleado"))
         }
     }
 
@@ -38,9 +38,8 @@ fun LoginScreen(navController: NavController) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        // Componente del logo restaurado
         Image(
-            painter = painterResource(id = R.drawable.logo), // Cambia "tu_logo" por el nombre de tu archivo
+            painter = painterResource(id = R.drawable.logo),
             contentDescription = "Logo CMD Salud",
             modifier = Modifier
                 .fillMaxWidth()
@@ -76,7 +75,7 @@ fun LoginScreen(navController: NavController) {
                     coroutineScope.launch {
                         val usuarioEncontrado = dao.login(rutIngresado, contrasena)
                         if (usuarioEncontrado != null) {
-                            navController.navigate("main/${usuarioEncontrado.nombre}/$rutIngresado") {
+                            navController.navigate("main/${usuarioEncontrado.nombre}/${usuarioEncontrado.rut}/${usuarioEncontrado.rol}") {
                                 popUpTo("login") { inclusive = true }
                             }
                         } else {
